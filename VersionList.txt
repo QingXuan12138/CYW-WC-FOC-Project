@@ -1,0 +1,136 @@
+*BLDC Motor Workshop V1.0*
+Date: 2020/05/11
+Version: v1.0.1
+Description: First Version
+
+*BLDC Motor Workshop V1.0*
+Date: 2020/05/20
+Version: v1.0.2
+Description: 
+(1) Modify the connection mechanism between start-up state and closed loop state of sensorlees control 
+(2) Solve the communication problem with BLDC Motor Workshop of the Target:HT32_SFOC & HT32_HFOC 
+(3) Add pwm off function at hardfault interrupt
+(4) Enable watch dog function with 500msec underflow condition
+
+*BLDC Motor Workshop V1.0*
+Date: 2020/06/01
+Version: v1.0.3
+Description: 
+(1) Modify ProtectUnit.c cmp register setting code at line 117-124
+(2) Add new strategy at IPD function 
+
+*BLDC Motor Workshop V1.0*
+Date: 2020/06/03
+Version: v1.0.4
+Description: 
+(1) Add SQRT3 at GSMOPOS_R auto calculation. 
+#define GSMOPOS_R _IQ((DCVOLRATED * TS)/(BASECURRENT*LS*SQRT3))
+(2) Add SQRT3 at ADAP_GSMOPOS_GAIN _IQ24((TS * MCU_VOL * (VDC_R1_KOHM + VDC_R2_KOHM))/(BASECURRENT*LS*VDC_R2_KOHM*4095*SQRT3))
+
+*BLDC Motor Workshop V1.0*
+Date: 2020/06/15
+Version: v1.0.5
+Description: 
+(1)Add filter_theta_output parameters at POSEST_SMC_PARA structure for workshop displaying related parameter. 
+
+*BLDC Motor Workshop V1.0*
+Date: 2020/08/10
+Version: v1.0.6
+(1) Add new function between sensorless startup state and connect state.
+(2) Subsitute new sensorless connect strategy for previous version.
+(3) The sensorless startup manner can be without IPD & Alignment after on fly & direction changed condition.
+(4) Add Active_Brake, BEMF_Brake(Subsitute for Motorbrake state) and Brake_error state in sensorless control state machine.
+(5) Add active brake and bemf brake function.
+(6) Add power control at hall & sensorless solution.
+
+*BLDC Motor Workshop V1.0*
+Date: 2020/08/11
+Version: v1.0.7
+(1) CMP register CVROE Default value = 0;
+(2) The unit of S2C threshold and S2C capture limitation is changed to rpm in UserPara.h(S2C_RPM_THRES, S2C_RPM_CAP_LIM) 
+
+*BLDC Motor Workshop V1.0*
+Date: 2020/09/03
+Version: v1.0.8
+(1) Modify decouple related code of current loop. 
+(2) Add new parameter about RPO speed calculation filter weight in UserPara.h:RPO_AVGSPD_FILTER_WEIGHT
+(3) Add new state FRONT_CLOSED_LOOP at sensorless state machine between connect and closed loop 
+
+*BLDC Motor Workshop V1.0*
+Date: 2020/10/23
+Version: v1.0.9
+(1) Hall solution: H_EstTheta = Real theat (at hall sector edge) at unknown direction condition
+(2) 1. Add new event between  Idle state and Closed - Loop state:
+a.Speed control => (Speed Reference < Under speed level)&&(Motor speed < Under speed level) .
+b.Torque control:Motor speed < Under speed level)&&(Iq reference = 0).
+Related file: sfoc_lib.c, foc_lib.c.
+2.  Revise motor 0 speed detect code at void BEMF_Brake_FUNC(void), Related file: sfoc_lib.c, foc_lib.c.
+3. USART.c: Naming changed: HT_UART=> HT_UART0,   HT_USART=> HT_USART0.
+
+*BLDC Motor Workshop V1.0*
+Date: 2021/06/24
+Version: v1.0.10
+(1) Add motor lack phase check mechanism at sensorless control.
+(2) Change the initialize sequence between InitCurCalibration() & InitMCTRLFLAG2() function in SysInit() and InitFOCLib() function.
+(3) Add reference voltage to power control function: CUR_MODE_POW_LIM(), SPD_MODE_POW_LIM()(Reference voltage = DC_Voltage_Rated in UserPara.h)
+
+*BLDC Motor Workshop V1.0*
+Date: 2021/09/28
+Version: v1.0.11
+(1) Replace DCBUS variable focdataindex12.posest_smc1.VBus_value with focdataindex2.mCtrlp1.pow_lim_vol_fbk at power limitation control.
+(2) Revise the code of void SPD_MODE_POW_LIM(s32 *pos_lim, s32 *neg_lim, s32 *pid_ui) about accumulated error limitation of PID integral term.
+(3) Add SVPWM mode initialization code at MCTRL_Init state of void MotorControlStateMachine(void).
+(4) Add delta theta check parameters SMO_DTHETA_THR and RPO_DTHETA_THR at UserPara.h.
+(5) Revise calculation of SEC_1_DEG ~ SEC_6_DEG at Parameter.h. 
+(6) Revise circle limitation code.
+(7) Revise hfoc_lib.lib about hall sector degree calculation at reverse control condition.
+(8) Add new parameter HALL_STARTUP_LEAD_THETA in UserPara.h for hall control.
+(9) Include file changed from UserPara.h to Parameter.h at file GPIO.h 
+(10) Revise PWM output limitation code.
+(11) Revise Ramp_Controller function about acceleration different problem between clockwise and counter clockwise operation at foc_lib.c, sfoc_lib.c, and hfoc_lib.c.  
+
+*BLDC Motor Workshop V1.1*
+Date: 2022/09/30
+Version: v1.1.0
+(1) Changed ht32f library code: version v017_5137.
+(2) Add new project: HT32F65232, HT32F65532G, HT32F65540G
+(3) MCU VDD can be configured. 
+(4) Add 1-shunt current sensing method.
+(5) Add V/F Alignment & Start-up strategy in sensorless control.
+(6) Add Advance start-up strategy in sensorless control.
+(7) Advacne start-up function is executed in FOC ISR, normal start-up function is executed in BFTM ISR.
+(7) Add connection function in sensorless control.
+(8) Add Flux Weakening function.
+(9) Add dead-band compensation function.
+(10) Add new sensorless estimator: Nonlinear Flux Observer.
+(11) Add over modulation function.
+(12) Add DC bus voltage ripple compensation strategy.
+(13) Add phase lack detection in sensorless control.
+(14) Add decouple function.
+(15) PID controller has two resolution: Q13, Q15.
+(16) Add simple cirle limitation function.
+(17) Add simple SVPWM function.
+
+*BLDC Motor Workshop V1.1*
+Date: 2023/03/28
+Version: v1.1.0
+(1) Add new detection method for IPD base on high pulse time(for 65232 series) 
+(2) Add new sensorless state CYCLE_BEMF_BRAKE_RELEASE for BEMF voltage detection in 1shunt FOC solution.
+(3) Add maximum speed limit for on fly start-up.  
+
+*BLDC Motor Workshop V1.1.0*
+Date: 2023/03/31
+Version: v1.1.0
+(1) Solve HALL_CLO_CONTROLLER, SLESS_CLO_CONTROLLER power control no effect issue in torque control mode. 
+
+*BLDC Motor Workshop V1.1.1*
+Date: 2023/05/19
+Version ID:0203
+(1) Modify the advanced start-up related code and remove some parameters from UserPara.h include:ADV_STARTUP_NORMAL2_TIME_MSEC, ADV_STARTUP_CUR_A, ADV_STARTUP_RPM, ADV_STARTUP_CUR_STEP_A, ADV_STARTUP_DAXIS_CUR_A. Add new parameter ADV_STARTUP_RATE to UserPara.h for advanced startup control frequency tuning.
+(2) Add step2 alignment code to alignment fucntion: Alignment_FUNC() and add step2 alignment related parameters include:SLESS_ALIGN2_CUR_A,SLESS_ALIGN2_DUTY_CYCLE_PCT, SLESS_ALIGN2_TIME_MSEC to UserPara.h .
+(3) IPD has new check mechanism by time measurement, the related parameter is IPD_TIME_BASE in UserPara.h. 
+(4) Original IPD check mechanism has two mode can be selected, the related parameter is IPD_CUR_EN in UserPara.h. 
+(5) Add new state (MCTRL_STOP_PROCESS, MCTRL_STOP_BRAKE) into MotorControlStateMachine() function for new motor stop strategy.
+
+
+ 

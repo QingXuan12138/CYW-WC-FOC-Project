@@ -1,0 +1,20 @@
+T0B48 014:167.103   SEGGER J-Link V7.60g Log File
+T0B48 014:168.442   DLL Compiled: Feb  2 2022 10:29:08
+T0B48 014:168.514   Logging started @ 2025-09-19 06:36
+T0B48 014:168.583 - 14168.618ms
+T0B48 014:168.979 JLINK_SetWarnOutHandler(...)
+T0B48 014:169.052 - 0.107ms
+T0B48 014:169.122 JLINK_OpenEx(...)
+T0B48 014:173.504   
+  ***** Error: 
+T0B48 014:173.627   Cannot connect to J-Link.
+T0B48 014:186.183 - 17.127ms returns "Cannot connect to J-Link."
+T0B48 014:186.713 
+  ***** 
+T0B48 014:186.817 API Error: API JLINK_GetHardwareVersion function called before JLINKARM_Open()
+T0B48 014:186.917 JLINK_GetHardwareVersion()
+T0B48 014:199.312 - 12.454ms
+T0B48 022:276.552 JLINK_Close()
+T0B48 022:276.865 - 0.375ms
+T0B48 022:278.378   
+T0B48 022:278.449   Closed

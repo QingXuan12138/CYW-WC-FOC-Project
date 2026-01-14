@@ -1,0 +1,389 @@
+#include "GPIO.h" 
+
+/*********************************************************************************************************//**
+  * @brief  Configure the GPIO ports.
+  * @retval None
+  ***********************************************************************************************************/
+void FOC_EVB_GPIO_Configuration(void){
+	/* Digital GPIO Configuration
+	* Config Order:
+	* USART
+	* PWM
+  * Hall Sensor
+	* Fault IPM,IPM_OCP
+  * LED & Button	
+  */
+	
+#ifdef EVB_65240
+	// USART Config...
+	GPIO_DirectionConfig(HT_GPIOA, GPIO_PIN_1, GPIO_DIR_IN); 					// PA1(USART_RX),In
+	GPIO_DirectionConfig(HT_GPIOA, GPIO_PIN_3, GPIO_DIR_OUT);					// PA3(USART_TX),Out
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_1 | AFIO_PIN_3, AFIO_MODE_6);    // PA1(USART_RX), PA3(USART_TX)
+
+	//UART Config
+//#if (CFAN_EVB_65240 == 1)	  //20250922
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_10, AFIO_MODE_6); // RX (PB10)
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_11, AFIO_MODE_6); // TX (PB11)
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_10, GPIO_DIR_IN);
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_11, GPIO_DIR_OUT);
+//#endif
+
+#if ((MOTOR_HVPB == 1) || (CFAN_EVB_65240 == 1))
+	//Config PB4 As IPM FO Input Pin
+	AFIO_GPxConfig(GPIO_PB,AFIO_PIN_4, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_4, GPIO_DIR_IN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_4,GPIO_PR_UP);
+	
+	//Config PC5 As IPM_OCP Output Pin
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_5,GPIO_DIR_OUT); 
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_5); 
+	
+	//Config PB15 As Relay Control Output Pin
+	AFIO_GPxConfig(GPIO_PB,AFIO_PIN_15, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_15, GPIO_DIR_OUT);
+	GPIO_DriveConfig(HT_GPIOB,GPIO_PIN_15,GPIO_DV_16MA);
+	GPIO_ClearOutBits(HT_GPIOB,GPIO_PIN_15); 
+#else
+#ifdef EVB_65540
+#else
+	//Config PB4 As Test Output Pin
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_4, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_4, GPIO_DIR_OUT);
+	GPIO_ClearOutBits(HT_GPIOB,GPIO_PIN_4);
+	
+	//Config PC5 As Test Output Pin
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_5, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_5,GPIO_DIR_OUT); 
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_5); 
+	
+	//Config PB15 As Test Output Pin
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_15, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_15, GPIO_DIR_OUT);
+	GPIO_ClearOutBits(HT_GPIOB,GPIO_PIN_15); 
+#endif
+#endif
+
+	//LED1,2 & Button1,2 , RF external interrupt Config...
+#if (CFAN_EVB_65240 == 1)
+	//External interrupt pin for RF receiver 
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_9, AFIOp p _MODE_1);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_9,GPIO_PR_UP);
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_9, GPIO_DIR_IN);
+	GPIO_InputConfig(HT_GPIOB, GPIO_PIN_9,ENABLE);
+#else
+#ifdef EVB_65540
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_15,GPIO_DIR_OUT);//PB15(LED1),Out 
+	GPIO_ClearOutBits(HT_GPIOB,GPIO_PIN_15); 
+#else
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_9,GPIO_DIR_IN); //PB9(Button1),In 
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_12,GPIO_DIR_IN);//PB12(Button2),In
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_0,GPIO_DIR_OUT);//PC0(LED1),Out 
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_0); 
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_7,GPIO_DIR_OUT);//PC7(LED2),Out
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_7);
+#endif	
+#endif
+
+	//Vdc Adc Config...
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_2 , GPIO_DIR_IN);	//PA2(ADC_VDC),In
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_2  ,AFIO_MODE_2);
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_2 ,ENABLE);
+	//Ntc Adc, Buzzer pin Config...
+#if (CFAN_EVB_65240 == 1)
+	//Buzzer Control
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_5, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_5, GPIO_DIR_OUT);
+	GPIO_DriveConfig(HT_GPIOA,GPIO_PIN_5,GPIO_DV_16MA);
+	GPIO_ClearOutBits(HT_GPIOA,GPIO_PIN_5);
+#else
+#ifdef EVB_65540
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_0 , GPIO_DIR_IN);	//PA0(ADC_Ntc),In
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_0  ,AFIO_MODE_3);        //PA0(ADC_Ntc),ADC1_IN1
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_0 ,ENABLE);
+#else
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_5 , GPIO_DIR_IN);	//PA5(ADC_Ntc),In
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_5  ,AFIO_MODE_3);        //PA5(ADC_Ntc),ADC1_IN6
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_5 ,ENABLE);
+
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_4 , GPIO_DIR_IN);	//PA4(ADC_SPV),In
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_4 ,AFIO_MODE_3);        //PA4(ADC_SPV),ADC1_IN5
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_4 ,ENABLE);
+#endif  
+#endif
+
+	//Ia,Ib OPA Config...
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_5 | GPIO_PIN_6 |GPIO_PIN_7,GPIO_PR_DISABLE);
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_5, GPIO_DIR_OUT);           //PB5(IB_OUT),Out
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_6 |GPIO_PIN_7, GPIO_DIR_IN);//PB6(IA-),PB7(IA+),In
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_5 | AFIO_PIN_6 | AFIO_PIN_7, AFIO_MODE_8);  //PB5(IB_OUT),PB6(IA-),PB7(IA+),OPA
+
+	GPIO_PullResistorConfig(HT_GPIOC,GPIO_PIN_1 | GPIO_PIN_2 |GPIO_PIN_3,GPIO_PR_DISABLE);
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_3, GPIO_DIR_OUT);            //PC3(IA_OUT),Out      
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_1 | GPIO_PIN_2, GPIO_DIR_IN);//PC1(IB-),PC2(IB+),In
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_1 | AFIO_PIN_2 | AFIO_PIN_3, AFIO_MODE_8);  //PC3(IA_OUT),PC1(IB-),PC2(IB+),OPA
+	// CMP Config...
+	//CMP0
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_6 , GPIO_DIR_IN);//PA6(CMP0P),In
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_6 ,ENABLE);
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_7 , GPIO_DIR_IN);//PA7(CMP0N),In
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_7 ,ENABLE);  
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_6 | AFIO_PIN_7  ,AFIO_MODE_8);  //PA6(CMP0P),PA7(CMP0N),CMP0
+	//CMP1 
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_4 , GPIO_DIR_IN);//PC4(CMP1P),In
+	GPIO_InputConfig(HT_GPIOC,GPIO_PIN_4 ,ENABLE);
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_4  ,AFIO_MODE_8);               //PC4(CMP1P),CMP1P
+	//CMP2 
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_6 , GPIO_DIR_IN);//PC6(CMP2P),In
+	GPIO_InputConfig(HT_GPIOC,GPIO_PIN_6 ,ENABLE);
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_6  ,AFIO_MODE_8);               //PC6(CMP2P),CMP2P
+	
+	//20250925 
+    GPIO_DirectionConfig(HT_GPIOC, GPIO_PIN_0, GPIO_DIR_OUT); 
+		GPIO_InputConfig(HT_GPIOC,GPIO_PIN_0 ,ENABLE);
+		AFIO_GPxConfig(GPIO_PC, AFIO_PIN_0, AFIO_MODE_4); // ÉèÖÃPC0ÎªPWMÊä³ö 
+	
+		// PWM Config...
+#ifdef EVB_65540
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_14 | GPIO_PIN_15, GPIO_DIR_OUT);//PA14(PWM_CB),PA15(PWM_CT),Out
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_0 | GPIO_PIN_1, GPIO_DIR_OUT);//PB0(PWM_BB),PB1(PWM_BT),Out	
+	GPIO_DirectionConfig(HT_GPIOC, GPIO_PIN_9 | GPIO_PIN_8, GPIO_DIR_OUT);//PC8(PWM_AB),PC9(PWM_AT),Out	
+	//AT,BT,CT PULL-DOWN 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_1, GPIO_PR_DOWN);	
+	GPIO_PullResistorConfig(HT_GPIOC,GPIO_PIN_9, GPIO_PR_DOWN);	
+	//AB,BB,CB PULL-UP
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_0, GPIO_PR_UP);	
+	GPIO_PullResistorConfig(HT_GPIOC,GPIO_PIN_8, GPIO_PR_UP);	
+	
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_14 | AFIO_PIN_15, AFIO_MODE_4);    //PA14(PWM_CB),PA15(PWM_CT),Out
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_1 | AFIO_PIN_0 ,AFIO_MODE_4);//PB0(PWM_BB),PB1(PWM_BT),Out
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_8 | AFIO_PIN_9 ,AFIO_MODE_4);//PC8(PWM_AB),PC9(PWM_AT),Out
+#else
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_14 | GPIO_PIN_15, GPIO_DIR_OUT);                          //PA14(PWM_CB),PA15(PWM_CT),Out
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_3 , GPIO_DIR_OUT);//PB0(PWM_BB),PB1(PWM_BT),PB2(PWM_AB),PB3(PWM_AT),Out	
+#if ((GD_HS_Active == ACTIVE_HIGH) &&(GD_LS_Active == ACTIVE_LOW))
+	//AT,BT,CT PULL-DOWN 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_3 | GPIO_PIN_1, GPIO_PR_DOWN);	
+	//AB,BB,CB PULL-UP
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_2 | GPIO_PIN_0, GPIO_PR_UP);	
+#elif ((GD_HS_Active == ACTIVE_HIGH) &&(GD_LS_Active == ACTIVE_HIGH))
+	//AT,BT,CT PULL-DOWN 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_3 | GPIO_PIN_1, GPIO_PR_DOWN);	
+	//AB,BB,CB  PULL-DOWN 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_2 | GPIO_PIN_0, GPIO_PR_DOWN);	
+#elif ((GD_HS_Active == ACTIVE_LOW) &&(GD_LS_Active == ACTIVE_HIGH))
+	//AT,BT,CT PULL-UP 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_3 | GPIO_PIN_1,GPIO_PR_UP);	
+	//AB,BB,CB PULL-DOWN
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_2 | GPIO_PIN_0, GPIO_PR_DOWN);
+#elif ((GD_HS_Active == ACTIVE_LOW) &&(GD_LS_Active == ACTIVE_LOW))
+	//AT,BT,CT PULL-UP 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_3 | GPIO_PIN_1,GPIO_PR_UP);	
+	//AB,BB,CB PULL-UP
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_2 | GPIO_PIN_0, GPIO_PR_UP);
+#endif
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_14 | AFIO_PIN_15, AFIO_MODE_4);    										//PA14(PWM_CB),PA15(PWM_CT),Out
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_3 | AFIO_PIN_2 | AFIO_PIN_1 | AFIO_PIN_0 ,AFIO_MODE_4);//PB0(PWM_BB),PB1(PWM_BT),PB2(PWM_AB),PB3(PWM_AT),Out
+#endif
+	
+	// Hall Sensor Interface Config...
+  GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_8 | GPIO_PIN_10 | GPIO_PIN_11, GPIO_DIR_IN);  //PA8(Hall_A),PA10(Hall_B),PA11(Hall_C),In
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_8 | GPIO_PIN_10 | GPIO_PIN_11, GPIO_PR_UP);//PA8(Hall_A),PA10(Hall_B),PA11(Hall_C),Internal Pull Up
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_8 | AFIO_PIN_10 | AFIO_PIN_11, AFIO_MODE_4);                 //PA8(Hall_A),PA10(Hall_B),PA11(Hall_C)
+	
+	//65540 gate driver enable pin
+#ifdef EVB_65540
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_12, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_12, GPIO_DIR_OUT);
+	GPIO_SetOutBits(HT_GPIOC,GPIO_PIN_12);
+#endif
+
+#elif defined(EVB_65232)
+	// USART Config...
+#ifdef EVB_65532
+	GPIO_DirectionConfig(HT_GPIOA, GPIO_PIN_1, GPIO_DIR_IN); 					// PA1(USART_RX),In
+	GPIO_DirectionConfig(HT_GPIOA, GPIO_PIN_8, GPIO_DIR_OUT);					// PA8(USART_TX),Out
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_1 | AFIO_PIN_8, AFIO_MODE_6);    // PA1(USART_RX), PA8(USART_TX)
+#else
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_9, GPIO_DIR_IN); 					// PB9(USART_RX),In
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_12, GPIO_DIR_OUT);				// PB12(USART_TX),Out
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_9 | AFIO_PIN_12, AFIO_MODE_6);   // PB9(USART_RX), PB12(USART_TX)
+#endif
+
+	//LED1,2 & Button1,2
+#ifdef EVB_65532
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_4,GPIO_DIR_IN); //PB4(Button1),In 
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_5,GPIO_DIR_IN); //PB5(Button2),In
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_6,GPIO_DIR_OUT);//PC6(LED1),Out 
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_6); 
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_7,GPIO_DIR_OUT);//PC7(LED2),Out
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_7);
+#else
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_8,GPIO_DIR_IN); //PC8(Button1),In 
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_9,GPIO_DIR_IN); //PC9(Button2),In
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_0,GPIO_DIR_OUT);//PC0(LED1),Out 
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_0); 
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_7,GPIO_DIR_OUT);//PC7(LED2),Out
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_7);
+#endif
+
+	//Vdc Adc Config...	
+#ifdef EVB_65532
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_5,GPIO_DIR_IN);	//PC5(ADC_VDC),In
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_5 ,AFIO_MODE_2);
+	GPIO_InputConfig(HT_GPIOC,GPIO_PIN_5 ,ENABLE);
+#else
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_1 , GPIO_DIR_IN);	//PA1(ADC_VDC),In
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_1  ,AFIO_MODE_2);
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_1 ,ENABLE);
+#endif
+
+	//Ntc Adc Config...
+#ifdef EVB_65532
+	/*GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_2 , GPIO_DIR_IN);	//PC2(ADC_Ntc),In
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_2  ,AFIO_MODE_2);        //PC2(ADC_Ntc),ADC0_IN0
+	GPIO_InputConfig(HT_GPIOC,GPIO_PIN_2 ,ENABLE);  */
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_7 , GPIO_DIR_IN);	//PC7(ADC_Ntc),In
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_7  ,AFIO_MODE_2);        //PC7(ADC_Ntc),ADC0_IN11
+	GPIO_InputConfig(HT_GPIOC,GPIO_PIN_7 ,ENABLE); 
+#else
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_2 , GPIO_DIR_IN);	//PC2(ADC_Ntc),In
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_2  ,AFIO_MODE_2);        //PC2(ADC_Ntc),ADC0_IN0
+	GPIO_InputConfig(HT_GPIOC,GPIO_PIN_2 ,ENABLE);  
+#endif
+
+	//Ia,Ib OPA Config...
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_6 |GPIO_PIN_7,GPIO_PR_DISABLE);
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_6 , GPIO_DIR_IN);//PA6(OPAP),In
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_6 ,ENABLE);
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_7 , GPIO_DIR_IN);//PA7(OPAN),In
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_7 ,ENABLE);  
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_6 | AFIO_PIN_7  ,AFIO_MODE_8);//PA6(OPAP),PA7(OPAN),OPA
+	GPIO_PullResistorConfig(HT_GPIOC,GPIO_PIN_4,GPIO_PR_DISABLE);
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_4 , GPIO_DIR_OUT);//PC4(OPAO),Out
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_4  ,AFIO_MODE_8);//PC4(OPAO),OPAO
+	// CMP Config...
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_3 , GPIO_DIR_IN);//PA3(CMP0N),In
+	GPIO_InputConfig(HT_GPIOA,GPIO_PIN_3 ,ENABLE);  
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_3  ,AFIO_MODE_8);  //PA3(CMP0N),CMP0
+	//BEMF Info. Config...
+	
+	//Bemf-A
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_6 , GPIO_DIR_IN);	//PB6(EA),In
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_6  ,AFIO_MODE_2);
+	GPIO_InputConfig(HT_GPIOB,GPIO_PIN_6 ,ENABLE);
+	//Bemf-B
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_7 , GPIO_DIR_IN);	//PB7(EB),In
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_7  ,AFIO_MODE_2);
+	GPIO_InputConfig(HT_GPIOB,GPIO_PIN_7 ,ENABLE);
+	//Bemf-C
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_8 , GPIO_DIR_IN);	//PB8(EC),In
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_8  ,AFIO_MODE_2);
+	GPIO_InputConfig(HT_GPIOB,GPIO_PIN_8 ,ENABLE);
+
+#ifdef EVB_65532
+#else
+#if (MOTOR_HVPB == 1)
+	//Config PB4 As IPM FO Input Pin
+	AFIO_GPxConfig(GPIO_PB,AFIO_PIN_4, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_4, GPIO_DIR_IN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_4,GPIO_PR_UP);
+	
+	//Config PC5 As IPM_OCP Output Pin
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_5,GPIO_DIR_OUT); 
+	GPIO_ClearOutBits(HT_GPIOC,GPIO_PIN_5); 
+	
+	//Config PB15 As Relay Control Output Pin
+	AFIO_GPxConfig(GPIO_PB,AFIO_PIN_15, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_15, GPIO_DIR_OUT);
+	GPIO_DriveConfig(HT_GPIOB,GPIO_PIN_15,GPIO_DV_16MA);
+	GPIO_ClearOutBits(HT_GPIOB,GPIO_PIN_15); 
+#endif
+#endif
+
+	// PWM Config...
+#ifdef EVB_65532
+	// PWM Config...
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_14 | GPIO_PIN_15, GPIO_DIR_OUT);//PA14(PWM_CB),PA15(PWM_CT),Out
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_0 | GPIO_PIN_1, GPIO_DIR_OUT);//PB0(PWM_BB),PB1(PWM_BT),Out	
+	GPIO_DirectionConfig(HT_GPIOC, GPIO_PIN_9 | GPIO_PIN_8, GPIO_DIR_OUT);//PC8(PWM_AB),PC9(PWM_AT),Out	
+	//AT,BT,CT PULL-DOWN 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_1, GPIO_PR_DOWN);	
+	GPIO_PullResistorConfig(HT_GPIOC,GPIO_PIN_9, GPIO_PR_DOWN);	
+	//AB,BB,CB PULL-UP
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_0, GPIO_PR_UP);	
+	GPIO_PullResistorConfig(HT_GPIOC,GPIO_PIN_8, GPIO_PR_UP);	
+	
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_14 | AFIO_PIN_15, AFIO_MODE_4);    //PA14(PWM_CB),PA15(PWM_CT),Out
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_1 | AFIO_PIN_0 ,AFIO_MODE_4);//PB0(PWM_BB),PB1(PWM_BT),Out
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_8 | AFIO_PIN_9 ,AFIO_MODE_4);//PC8(PWM_AB),PC9(PWM_AT),Out
+#else
+	GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_14 | GPIO_PIN_15, GPIO_DIR_OUT);                          //PA14(PWM_CB),PA15(PWM_CT),Out
+	GPIO_DirectionConfig(HT_GPIOB, GPIO_PIN_0 | GPIO_PIN_1 | GPIO_PIN_2 | GPIO_PIN_3 , GPIO_DIR_OUT);//PB0(PWM_BB),PB1(PWM_BT),PB2(PWM_AB),PB3(PWM_AT),Out	
+#if ((GD_HS_Active == ACTIVE_HIGH) &&(GD_LS_Active == ACTIVE_LOW))
+	//AT,BT,CT PULL-DOWN 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_3 | GPIO_PIN_1, GPIO_PR_DOWN);	
+	//AB,BB,CB PULL-UP
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_2 | GPIO_PIN_0, GPIO_PR_UP);	
+#elif ((GD_HS_Active == ACTIVE_HIGH) &&(GD_LS_Active == ACTIVE_HIGH))
+	//AT,BT,CT PULL-DOWN 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_3 | GPIO_PIN_1, GPIO_PR_DOWN);	
+	//AB,BB,CB  PULL-DOWN 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_2 | GPIO_PIN_0, GPIO_PR_DOWN);	
+#elif ((GD_HS_Active == ACTIVE_LOW) &&(GD_LS_Active == ACTIVE_HIGH))
+	//AT,BT,CT PULL-UP 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_3 | GPIO_PIN_1,GPIO_PR_UP);	
+	//AB,BB,CB PULL-DOWN
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_DOWN);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_2 | GPIO_PIN_0, GPIO_PR_DOWN);
+#elif ((GD_HS_Active == ACTIVE_LOW) &&(GD_LS_Active == ACTIVE_LOW))
+	//AT,BT,CT PULL-UP 	
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_15,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_3 | GPIO_PIN_1,GPIO_PR_UP);	
+	//AB,BB,CB PULL-UP
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_14,GPIO_PR_UP);
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_2 | GPIO_PIN_0, GPIO_PR_UP);
+#endif
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_14 | AFIO_PIN_15, AFIO_MODE_4);    										//PA14(PWM_CB),PA15(PWM_CT),Out
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_3 | AFIO_PIN_2 | AFIO_PIN_1 | AFIO_PIN_0 ,AFIO_MODE_4);//PB0(PWM_BB),PB1(PWM_BT),PB2(PWM_AB),PB3(PWM_AT),Out
+#endif
+
+#ifdef EVB_65532
+#if (SENSORMODE == HALL_SENSOR)
+	GPIO_DirectionConfig(HT_GPIOB,GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8, GPIO_DIR_IN);  //PB8(Hall_A),PB7(Hall_B),PB6(Hall_C),In
+	GPIO_PullResistorConfig(HT_GPIOB,GPIO_PIN_6 | GPIO_PIN_7 | GPIO_PIN_8, GPIO_PR_UP);//PB8(Hall_A),PB7(Hall_B),PB6(Hall_C),Internal Pull Up
+	AFIO_GPxConfig(GPIO_PB, AFIO_PIN_6 | AFIO_PIN_7 | AFIO_PIN_8, AFIO_MODE_4);                 //PB8(Hall_A),PB7(Hall_B),PB6(Hall_C)
+#endif
+#else
+	// Hall Sensor Interface Config...
+  GPIO_DirectionConfig(HT_GPIOA,GPIO_PIN_8 | GPIO_PIN_10 | GPIO_PIN_11, GPIO_DIR_IN);  //PA8(Hall_A),PA10(Hall_B),PA11(Hall_C),In
+	GPIO_PullResistorConfig(HT_GPIOA,GPIO_PIN_8 | GPIO_PIN_10 | GPIO_PIN_11, GPIO_PR_UP);//PA8(Hall_A),PA10(Hall_B),PA11(Hall_C),Internal Pull Up
+	AFIO_GPxConfig(GPIO_PA, AFIO_PIN_8 | AFIO_PIN_10 | AFIO_PIN_11, AFIO_MODE_4);                 //PA8(Hall_A),PA10(Hall_B),PA11(Hall_C)
+#endif
+
+//65532 gate driver enable pin
+#ifdef EVB_65532
+	AFIO_GPxConfig(GPIO_PC, AFIO_PIN_12, AFIO_MODE_DEFAULT);
+	GPIO_DirectionConfig(HT_GPIOC,GPIO_PIN_12, GPIO_DIR_OUT);
+	GPIO_SetOutBits(HT_GPIOC,GPIO_PIN_12);
+#endif
+
+#else
+#endif
+}
